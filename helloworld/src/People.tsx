@@ -26,9 +26,9 @@ function People() {
         <div key={person.nconst}>
           <Link to={`/people/${person.nconst}`}>
             <h3>{person.name}</h3>
+            <p>Born: {person.birthyear}. Dead: {person.deathyear}</p>
+            <p>Rating: {person.rating.toFixed(2)}</p>
           </Link>
-          <p>Born: {person.birthyear}. Dead: {person.deathyear}</p>
-          <p>Rating: {person.rating.toFixed(2)}</p>
         </div>
       ))}
     </div>

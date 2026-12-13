@@ -6,6 +6,7 @@ import App from './App.tsx'
 import People from './People.tsx';
 import Users from './Users.tsx';
 import UserDetail from './User.tsx';
+import PersonDetail from './Person.tsx';
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
@@ -15,6 +16,7 @@ root.render(
         <Route path="/" element={<App />}/>
         <Route path="about" element={<p>By us</p>}/>
         <Route path="people" element={<People />}/>
+        <Route path="people/:id" element={<PersonDetail />}/>
         <Route path="users" element={<Users />}/>
         <Route path="users/:id" element={<UserDetail />}/>
       </Routes>

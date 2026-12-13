@@ -6,8 +6,8 @@ interface Person {
   nconst: string;
   name: string;
   birthyear: number;
-  deathyear: number;
-  rating: number;
+  deathyear: number | null;
+  rating: number | null;
 }
 
 function People() {

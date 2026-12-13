@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import App from './App.tsx'
 import People from './People.tsx';
 import Users from './Users.tsx';
+import UserDetail from './User.tsx';
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
@@ -15,6 +16,7 @@ root.render(
         <Route path="about" element={<p>By us</p>}/>
         <Route path="people" element={<People />}/>
         <Route path="users" element={<Users />}/>
+        <Route path="users/:id" element={<UserDetail />}/>
       </Routes>
     </BrowserRouter>
   </StrictMode>

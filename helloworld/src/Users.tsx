@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from './services/api';
 
 interface User{
@@ -20,7 +21,9 @@ function Users(){
             {error && <p>Error: {error}</p>}
             {users.map(user => (
                 <div key={user.user_id}>
-                    <h3>{user.username}</h3>
+                    <Link to={`/users/${user.user_id}`}>
+                        <h3>{user.username}</h3>
+                    </Link>
                 </div>
             ))}
         </div>

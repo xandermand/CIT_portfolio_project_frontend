@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from './services/api';
+import { Link } from 'react-router-dom';
 
 interface Person {
   nconst: string;
@@ -23,9 +24,11 @@ function People() {
       {error && <p>Error: {error}</p>}
       {people.map(person => (
         <div key={person.nconst}>
-          <h3>{person.name}</h3>
+          <Link to={`/people/${person.nconst}`}>
+            <h3>{person.name}</h3>
+          </Link>
           <p>Born: {person.birthyear}. Dead: {person.deathyear}</p>
-          <p>Rating: {person.rating}</p>
+          <p>Rating: {person.rating.toFixed(2)}</p>
         </div>
       ))}
     </div>

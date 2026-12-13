@@ -14,6 +14,7 @@ function App() {
     const [movies, setMovies] = useState<Movie[]>([]);
     const [error, setError] = useState('');
     const [activeFilter, setActiveFilter] = useState('New');
+    const [brokenPosters, setBrokenPosters] = useState<string[]>([]);
 
     useEffect(() => {
         apiRequest<Movie[]>('/movies?limit=30&offset=0')
@@ -69,7 +70,7 @@ function App() {
 
                     <div className="movie-grid">
                         {movies
-    .filter(movie => movie.poster)
+    .filter(movie => movie.poster && !brokenPosters.includes(movie.tconst))
     .slice(0, 14)
     .map(movie => (
                             <a className="movie-card" key={movie.tconst} href={`/movie/${movie.tconst}`} >
@@ -77,6 +78,9 @@ function App() {
     src={movie.poster}
     alt={`${movie.title} poster`}
     loading="lazy"
+    onError={() => {
+        setBrokenPosters(current => [...current, movie.tconst]);
+    }}
 />
                             </a>
                         ))}

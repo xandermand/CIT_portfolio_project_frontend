@@ -26,7 +26,7 @@ function PersonDetail(){
             <h1>{person?.name}</h1>
             {error && <p>Error: {error}</p>}
             <p>Born: {person?.birthyear}. Dead: {person?.deathyear}</p>
-            <p>Rating: {person?.rating.toFixed(2)}</p>
+            <p>Rating: {person?.rating != null ? Number(person.rating).toFixed(2): 'N/A'}</p>
         </div>
     );
 }

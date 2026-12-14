@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from './services/api';
 import './Homepage.css';
 
+
 interface Movie {
     tconst: string;
     title: string;
@@ -107,4 +108,7 @@ function App() {
     );
 }
 
+
 export default App;
+
+

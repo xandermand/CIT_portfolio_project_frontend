@@ -1,8 +1,14 @@
 
 import { Link, Outlet } from 'react-router-dom';
 import './Homepage.css';
+import { useEffect, useState } from 'react';
 
 function Layout() {
+    const [darkMode, setDarkMode] = useState(false);
+
+useEffect(() => {
+    document.body.classList.toggle('dark-mode', darkMode);
+}, [darkMode]);
     return (
         <div className="page">
             <header className="site-header">
@@ -21,7 +27,7 @@ function Layout() {
                 </form>
 
                 <nav className="header-nav" aria-label="Main navigation">
-                    <Link className="nav-all" to="/">All</Link>
+                    <Link className="nav-all" to="/movies">All</Link>
                     <Link to="/people">People</Link>
                     <Link to="/settings" aria-label="Settings">⚙</Link>
                     <Link to="/lists" aria-label="Lists">☰</Link>
@@ -32,8 +38,7 @@ function Layout() {
                 </Link>
             </header>
 
-            <Outlet />
-        </div>
+        <Outlet context={{ darkMode, setDarkMode }} />        </div>
     );
 }
 

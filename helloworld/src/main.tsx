@@ -8,6 +8,9 @@ import Users from './Users.tsx';
 import UserDetail from './User.tsx';
 import PersonDetail from './Person.tsx';
 import Layout from './Layout.tsx';
+import Movies from './Movies.tsx';
+import MoviePage from './MoviePage.tsx';
+import Settings from './Settings.tsx';
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
@@ -16,11 +19,14 @@ root.render(
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<App />}/>
+          <Route path="movies" element={<Movies />} />
+          <Route path="movie/:id" element={<MoviePage />} />
           <Route path="about" element={<p>By us</p>}/>
           <Route path="people" element={<People />}/>
           <Route path="people/:id" element={<PersonDetail />}/>
           <Route path="users" element={<Users />}/>
           <Route path="users/:id" element={<UserDetail />}/>
+          <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>
     </BrowserRouter>

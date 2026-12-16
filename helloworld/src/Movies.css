@@ -1,0 +1,84 @@
+
+.movies-section {
+    padding: 14px;
+}
+
+.movies-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.movies-toolbar select {
+    min-width: 120px;
+    padding: 5px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: inherit;
+}
+
+.movies-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.movie-list-card {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    align-items: center;
+    min-height: 100px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+}
+
+.movie-list-poster {
+    display: flex;
+    width: 90px;
+    height: 100%;
+    min-height: 100px;
+    align-items: center;
+    justify-content: center;
+    border-right: 2px solid var(--border);
+    background: #eee;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+
+.movie-list-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.movie-list-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+}
+
+.movie-list-title {
+    color: inherit;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.movie-list-title:hover {
+    text-decoration: underline;
+}
+
+.movie-list-information {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+
+@media (max-width: 500px) {
+    .movie-list-information {
+        flex-direction: column;
+        gap: 8px;
+    }
+}

@@ -25,32 +25,6 @@ function App() {
 
     return (
         <div className="page">
-            <header className="site-header">
-                <a className="logo" href="/" aria-label="MovieList home">
-                    MovieList
-                </a>
-
-                <form className="search-form" action="/search" method="get">
-                    <input
-                        className="search-bar"
-                        type="search"
-                        name="q"
-                        placeholder="Search movies..."
-                        aria-label="Search movies"
-                    />
-                </form>
-
-                <nav className="header-nav" aria-label="Main navigation">
-                    <a className="nav-all" href="#all-movies" title="All movies">All</a>
-                    <a href="#settings" title="Settings" aria-label="Settings">⚙</a>
-                    <a href="#lists" title="Lists" aria-label="Lists">☰</a>
-                </nav>
-
-                <a className="account-link" href="#account">
-                    Create account / Manage account
-                </a>
-            </header>
-
             <main className="main-layout">
                 <section className="movie-section" id="all-movies">
                     <div className="filter-tabs" aria-label="Movie categories">

@@ -1,33 +1,137 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from './services/api';
 import { useParams } from 'react-router';
+import { Link } from 'react-router-dom';
+import './Person.css';
 
-interface Person{
+interface KnownForTitle {
+    tconst: string;
+    title: string;
+    year?: number | null;
+}
+
+interface Person {
     nconst: string;
     name: string;
-    birthyear: number;
-    deathyear: number;
-    rating: number;
+    birthyear: number | null;
+    deathyear: number | null;
+    rating: number | null;
+    profession?: string | null;
+    bio?: string | null;
+    knownFor?: KnownForTitle[];
 }
 
-function PersonDetail(){
-    const { id } = useParams<{ id: string}>();
-
-    const [person, setPerson] = useState<Person>();
+function PersonDetail() {
+    const { id } = useParams<{ id: string }>();
+    const [person, setPerson] = useState<Person | null>(null);
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [isFavorite, setIsFavorite] = useState(false);
 
-    useEffect(()=>{
+    useEffect(() => {
+        if (!id) return;
+
+        setLoading(true);
+        setError('');
+
         apiRequest<Person>(`/people/${id}`)
-        .then(data => setPerson(data))
-        .catch(error => setError(error.message));
+            .then(data => setPerson(data))
+            .catch(error => setError(error.message))
+            .finally(() => setLoading(false));
     }, [id]);
-    return(
-        <div>
-            <h1>{person?.name}</h1>
-            {error && <p>Error: {error}</p>}
-            <p>Born: {person?.birthyear}. Dead: {person?.deathyear}</p>
-            <p>Rating: {person?.rating != null ? Number(person.rating).toFixed(2): 'N/A'}</p>
-        </div>
+
+    if (loading) {
+        return <main className="person-detail"><p>Loading...</p></main>;
+    }
+
+    if (error || !person) {
+        return (
+            <main className="person-detail">
+                <p className="error-message">Error: {error || 'Person not found'}</p>
+                <Link to="/people">Back to people</Link>
+            </main>
+        );
+    }
+
+    return (
+        <main className="person-detail">
+
+            <div className="person-detail-sidebar">
+                <div className="person-detail-picture">
+                    Picture
+                </div>
+
+                <section className="person-detail-info">
+                    <h2>Information</h2>
+                    <dl>
+                        <dt>Profession</dt>
+                        <dd>{person.profession ?? '—'}</dd>
+
+                        <dt>Birth year</dt>
+                        <dd>{person.birthyear ?? 'Unknown'}</dd>
+
+                        <dt>Death year</dt>
+                        <dd>{person.deathyear ?? '—'}</dd>
+                    </dl>
+                </section>
+            </div>
+
+            <div className="person-detail-main">
+
+                <header className="person-detail-header">
+                    <div className="person-detail-score">
+                        <span className="person-detail-score-label">Score</span>
+                        <span className="person-detail-score-box">
+                            <strong>
+                                {person.rating != null
+                                    ? Number(person.rating).toFixed(2)
+                                    : '—'}
+                            </strong>
+                            <span className="person-detail-score-max"> / 10</span>
+                        </span>
+                    </div>
+
+                    <button
+                        className={`person-detail-favorite${isFavorite ? ' is-favorite' : ''}`}
+                        type="button"
+                        aria-pressed={isFavorite}
+                        onClick={() => setIsFavorite(!isFavorite)}
+                    >
+                        <span className="person-detail-star" aria-hidden="true">
+                            {isFavorite ? '★' : '☆'}
+                        </span>
+                        <span>Favorite</span>
+                    </button>
+
+                    <h1 className="person-detail-name">{person.name}</h1>
+                </header>
+
+                <section className="person-detail-bio">
+                    <h2>Bio</h2>
+                    <p>{person.bio ?? 'No biography available.'}</p>
+                </section>
+
+                <section className="person-detail-known-for">
+                    <h2>Known for</h2>
+                    {person.knownFor && person.knownFor.length > 0 ? (
+                        <ul>
+                            {person.knownFor.map(title => (
+                                <li key={title.tconst}>
+                                    <Link to={`/titles/${title.tconst}`}>
+                                        {title.title}
+                                    </Link>
+                                    {title.year != null && <span> ({title.year})</span>}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p>Nothing listed yet.</p>
+                    )}
+                </section>
+
+            </div>
+        </main>
     );
 }
+
 export default PersonDetail;

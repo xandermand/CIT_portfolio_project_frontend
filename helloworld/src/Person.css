@@ -1,0 +1,289 @@
+.person-detail {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: clamp(280px, 25vw, 460px) 1fr;
+    gap: 40px;
+    width: 100%;
+    max-width: none;
+    min-height: calc(100vh - 80px); 
+    margin: 0;
+    padding: 32px 48px;
+    align-items: stretch;
+    text-align: left;
+}
+
+.person-detail-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.person-detail-picture {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 380px;
+    border: 2px solid currentColor;
+    border-radius: 40px;
+    overflow: hidden;
+    font-size: 1.25rem;
+}
+
+.person-detail-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.person-detail-info {
+    border: 2px solid currentColor;
+    padding: 24px;
+    font-size: 1.1rem;
+}
+
+.person-detail-info h2,
+.person-detail-bio h2,
+.person-detail-known-for h2 {
+    margin: 0 0 16px;
+    font-size: 1.5rem;
+}
+
+.person-detail-info dl {
+    margin: 0;
+}
+
+.person-detail-info dt {
+    font-weight: 600;
+    margin-top: 16px;
+}
+
+.person-detail-info dt:first-child {
+    margin-top: 0;
+}
+
+.person-detail-info dd {
+    margin: 4px 0 0;
+}
+
+/* ---------- Right column ---------- */
+
+.person-detail-main {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-width: 0;
+}
+
+.person-detail-header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+        "score name"
+        "favorite name";
+    column-gap: 40px;
+    row-gap: 16px;
+    align-items: start;
+}
+
+.person-detail-score {
+    grid-area: score;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.person-detail-score-label {
+    font-size: 1.1rem;
+}
+
+.person-detail-score-box {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    min-width: 180px;
+    padding: 24px 28px;
+    border: 2px solid currentColor;
+}
+
+.person-detail-score-box strong {
+    font-size: 3.25rem;
+    line-height: 1;
+}
+
+.person-detail-score-max {
+    font-size: 1.4rem;
+    opacity: 0.7;
+}
+
+.person-detail-favorite {
+    grid-area: favorite;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    justify-self: start;
+    padding: 4px 8px;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.person-detail-star {
+    font-size: 3rem;
+    line-height: 1;
+}
+
+.person-detail-favorite.is-favorite .person-detail-star {
+    color: #e0a800;
+}
+
+.person-detail-favorite:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.person-detail-name {
+    grid-area: name;
+    margin: 0;
+    font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+    line-height: 1.1;
+}
+
+.person-detail-bio {
+    flex: 2;
+    border: 2px solid currentColor;
+    border-radius: 40px;
+    padding: 32px 48px;
+    min-height: 220px;
+    font-size: 1.15rem;
+}
+
+.person-detail-bio p {
+    margin: 0;
+    line-height: 1.7;
+    max-width: 90ch;
+}
+
+.person-detail-known-for {
+    flex: 1;
+    border: 2px solid currentColor;
+    padding: 24px 48px;
+    min-height: 160px;
+    font-size: 1.15rem;
+}
+
+.person-detail-known-for p {
+    margin: 0;
+}
+
+.person-detail-known-for ul {
+    margin: 0;
+    padding-left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+
+@media (max-width: 800px) {
+    .person-detail {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 24px;
+    }
+
+    .person-detail-picture {
+        flex: none;
+        max-width: 300px;
+        width: 100%;
+        min-height: 0;
+        aspect-ratio: 2 / 3;
+        margin: 0 auto;
+    }
+
+    .person-detail-header {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "name"
+            "score"
+            "favorite";
+    }
+
+    .person-detail-bio,
+    .person-detail-known-for {
+        padding: 20px 24px;
+    }
+}
+
+.person-detail {
+    --pd-text: #1a1a1a;
+    --pd-border: #222;
+    --pd-panel: #aaaaaa;   
+    --pd-light: #eeeeee;   
+    --pd-white: #ffffff;   
+    color: var(--pd-text);
+}
+
+.person-detail-picture,
+.person-detail-score-box {
+    background: var(--pd-light);
+    border-color: var(--pd-border);
+}
+
+.person-detail-info,
+.person-detail-bio,
+.person-detail-known-for {
+    background: var(--pd-panel);
+    border-color: var(--pd-border);
+}
+
+.person-detail-favorite {
+    background: var(--pd-white);
+    border: 2px solid var(--pd-border);
+    padding: 8px 20px;
+    color: var(--pd-text);
+}
+
+.person-detail-favorite:hover {
+    background: var(--pd-light);
+}
+
+.person-detail-favorite.is-favorite {
+    background: var(--pd-light);
+}
+
+.person-detail-favorite.is-favorite .person-detail-star {
+    color: #b8860b;
+}
+
+.person-detail-info dt {
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.person-detail-info dt:first-child {
+    padding-top: 0;
+    border-top: none;
+}
+
+.person-detail-known-for ul {
+    list-style: none;
+    padding-left: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.person-detail-known-for li {
+    background: var(--pd-light);
+    border: 2px solid var(--pd-border);
+    padding: 8px 16px;
+}
+
+.person-detail-known-for a {
+    color: var(--pd-text);
+}

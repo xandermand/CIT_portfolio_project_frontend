@@ -224,27 +224,3 @@ button, input { font: inherit; }
     }
 }
 
-body.dark-mode {
-    --border: #ddd;
-    --surface: #333;
-    --page-background: #181818;
-    --muted: #aaa;
-
-    color: #eee;
-}
-
-body.dark-mode .settings-section input,
-body.dark-mode .settings-section textarea {
-    background: #333;
-    color: #eee;
-}
-
-body.dark-mode .settings-tab {
-    background: #333;
-    color: #eee;
-}
-
-body.dark-mode .settings-tab.active {
-    background: #ddd;
-    color: #181818;
-}

@@ -10,7 +10,6 @@ import PersonDetail from './Person.tsx';
 import Layout from './Layout.tsx';
 import Movies from './Movies.tsx';
 import MoviePage from './MoviePage.tsx';
-import Settings from './Settings.tsx';
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
@@ -26,7 +25,6 @@ root.render(
           <Route path="people/:id" element={<PersonDetail />}/>
           <Route path="users" element={<Users />}/>
           <Route path="users/:id" element={<UserDetail />}/>
-          <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>
     </BrowserRouter>

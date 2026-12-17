@@ -9,6 +9,8 @@ interface Movie {
     titleType: string;
     released: string;
     poster: string;
+    rating: number | null;
+    numvotes: number | null;
 }
 
 function App() {
@@ -18,10 +20,25 @@ function App() {
     const [brokenPosters, setBrokenPosters] = useState<string[]>([]);
 
     useEffect(() => {
-        apiRequest<Movie[]>('/movies?limit=30&offset=0')
+        apiRequest<Movie[]>('/movies?limit=194081&offset=0')
             .then(data => setMovies(data))
             .catch(error => setError(error.message));
     }, []);
+    const sortedMovies = [...movies].sort((a, b) => {
+    if (activeFilter === 'New') {
+        return (b.released ?? '').localeCompare(a.released ?? '');
+    }
+
+    if (activeFilter === 'Popular') {
+        return (b.numvotes ?? 0) - (a.numvotes ?? 0);
+    }
+
+    if (activeFilter === 'Highly Rated') {
+        return (b.rating ?? 0) - (a.rating ?? 0);
+    }
+
+    return 0;
+});
 
     return (
         <div className="page">
@@ -44,7 +61,7 @@ function App() {
                     {error && <p className="error-message">Error: {error}</p>}
 
                     <div className="movie-grid">
-                        {movies
+                        {sortedMovies
     .filter(movie => movie.poster && !brokenPosters.includes(movie.tconst))
     .slice(0, 14)
     .map(movie => (

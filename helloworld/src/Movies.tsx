@@ -11,6 +11,7 @@ interface Movie {
     released: string | null;
     poster: string | null;
     rating: string | null;
+    numvotes: string | null;
 }
 
 function Movies() {
@@ -19,7 +20,7 @@ function Movies() {
     const [sortBy, setSortBy] = useState('new');
 
     useEffect(() => {
-        apiRequest<Movie[]>('/movies?limit=100&offset=0')
+        apiRequest<Movie[]>('/movies?limit=194081&offset=0')
             .then(data => setMovies(data))
             .catch(error => setError(error.message));
     }, []);
@@ -28,6 +29,9 @@ function Movies() {
     if (sortBy === 'new') {
         return (b.released ?? '').localeCompare(a.released ?? '');
     }
+
+    if (sortBy === 'popular') {
+        return Number(b.numvotes ?? -1) - Number(a.numvotes ?? -1);    }
 
     if (sortBy === 'rating') {
         return Number(b.rating ?? -1) - Number(a.rating ?? -1);    }

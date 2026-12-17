@@ -8,11 +8,43 @@ interface SettingsContext {
     setDarkMode: (value: boolean) => void;
 }
 
+interface ToggleProps {
+    title: string;
+    description: string;
+    checked: boolean;
+    onChange: (value: boolean) => void;
+}
+
+function SettingToggle({ title, description, checked, onChange }: ToggleProps) {
+    return (
+        <div className="setting-option">
+            <div>
+                <strong>{title}</strong>
+                <p>{description}</p>
+            </div>
+
+            <label className="switch">
+                <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={event => onChange(event.target.checked)}
+                />
+                <span className="switch-slider"></span>
+            </label>
+        </div>
+    );
+}
+
 function Settings() {
     const { darkMode, setDarkMode } = useOutletContext<SettingsContext>();
     const [activeTab, setActiveTab] = useState('Profile');
 
-    const tabs = ['Profile', 'Visibility', 'Privacy', 'Auth', 'Notification'];
+    const [profileVisibility, setProfileVisibility] = useState('Public');
+    const [listVisibility, setListVisibility] = useState('Everyone');
+    const [emailNotifications, setEmailNotifications] = useState(true);
+    const [websiteNotifications, setWebsiteNotifications] = useState(true);
+
+    const tabs = ['Profile', 'Visibility', 'Privacy', 'Notification'];
 
     return (
         <main className="settings-page">
@@ -76,26 +108,26 @@ function Settings() {
                     <section className="settings-section">
                         <h2>Privacy</h2>
 
-                        <label>Profile visibility</label>
-                        <input type="text" placeholder="Public / Private" />
+                        <label htmlFor="profile-visibility">Profile visibility</label>
+                        <select
+                            id="profile-visibility"
+                            value={profileVisibility}
+                            onChange={event => setProfileVisibility(event.target.value)}
+                        >
+                            <option>Public</option>
+                            <option>Private</option>
+                        </select>
 
-                        <label>Who can see your lists?</label>
-                        <input type="text" placeholder="Everyone / Friends / Only me" />
-                    </section>
-                )}
-
-                {activeTab === 'Auth' && (
-                    <section className="settings-section">
-                        <h2>Authentication</h2>
-
-                        <label>Current Password</label>
-                        <input type="password" />
-
-                        <label>New Password</label>
-                        <input type="password" />
-
-                        <label>Confirm New Password</label>
-                        <input type="password" />
+                        <label htmlFor="list-visibility">Who can see your lists?</label>
+                        <select
+                            id="list-visibility"
+                            value={listVisibility}
+                            onChange={event => setListVisibility(event.target.value)}
+                        >
+                            <option>Everyone</option>
+                            <option>Friends</option>
+                            <option>Only me</option>
+                        </select>
                     </section>
                 )}
 
@@ -103,11 +135,19 @@ function Settings() {
                     <section className="settings-section">
                         <h2>Notifications</h2>
 
-                        <label>Email notifications</label>
-                        <input type="text" placeholder="On / Off" />
+                        <SettingToggle
+                            title="Email notifications"
+                            description="Receive updates by email."
+                            checked={emailNotifications}
+                            onChange={setEmailNotifications}
+                        />
 
-                        <label>Website notifications</label>
-                        <input type="text" placeholder="On / Off" />
+                        <SettingToggle
+                            title="Website notifications"
+                            description="Show notifications while you are on the website."
+                            checked={websiteNotifications}
+                            onChange={setWebsiteNotifications}
+                        />
                     </section>
                 )}
 

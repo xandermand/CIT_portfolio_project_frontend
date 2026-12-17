@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { apiRequest } from './services/api';
 import './Homepage.css';
 import './MoviePage.css';
@@ -12,18 +12,29 @@ interface Movie {
     released: string | null;
     poster: string | null;
     rating: number | null;
+    plot: string | null;
+}
+
+interface CastMember {
+    nconst: string;
+    primaryname: string;
 }
 
 function MoviePage() {
     const { id } = useParams<{ id: string }>();
 
     const [movie, setMovie] = useState<Movie | null>(null);
+    const [cast, setCast] = useState<CastMember[]>([]);
     const [error, setError] = useState('');
 
     useEffect(() => {
         apiRequest<Movie>(`/movies/${id}`)
             .then(data => setMovie(data))
             .catch(error => setError(error.message));
+
+        apiRequest<CastMember[]>(`/movies/${id}/people?limit=100&offset=0`)
+            .then(data => setCast(data))
+            .catch(() => setCast([]));
     }, [id]);
 
     if (error) {
@@ -73,12 +84,27 @@ function MoviePage() {
                     <div className="movie-tags">
                         <h1>{movie.title ?? 'Unknown title'}</h1>
                         <div>Creator</div>
-                        <div>Cast</div>
+                        <div className="movie-cast">
+                            <strong>Cast: </strong>
+                            {cast.length === 0 ? (
+                                'No cast listed'
+                            ) : (
+                                cast.map((person, index) => (
+                                    <span key={person.nconst}>
+                                        <Link to={`/people/${person.nconst}`}>
+                                            {person.primaryname}
+                                        </Link>
+                                        {index < cast.length - 1 && ', '}
+                                    </span>
+                                ))
+                            )}
+                        </div>
                     </div>
                 </div>
 
                 <section className="movie-synopsis">
-                    Description
+                    <h3>Description</h3>
+                    <p>{movie.plot ?? 'No description available.'}</p>
                 </section>
 
                 <section className="movie-episodes">

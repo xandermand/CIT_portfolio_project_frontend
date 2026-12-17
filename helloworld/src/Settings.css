@@ -45,6 +45,7 @@
 }
 
 .settings-section input,
+.settings-section select,
 .settings-section textarea {
     width: 100%;
     padding: 8px;
@@ -52,6 +53,10 @@
     border: 3px solid var(--border);
     background: var(--surface);
     color: inherit;
+}
+
+.settings-section select {
+    cursor: pointer;
 }
 
 .settings-section textarea {
@@ -72,8 +77,6 @@
     color: var(--muted);
 }
 
-/* Dark mode switch */
-
 .switch {
     position: relative;
     display: inline-block;
@@ -86,6 +89,9 @@
     opacity: 0;
     width: 0;
     height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
 .switch-slider {
@@ -115,6 +121,11 @@
 
 .switch input:checked + .switch-slider::before {
     transform: translateX(24px);
+}
+
+.switch input:focus-visible + .switch-slider {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 @media (max-width: 600px) {

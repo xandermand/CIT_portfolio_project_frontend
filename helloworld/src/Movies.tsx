@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import './Movies.css';
 import Pagination from 'react-bootstrap/Pagination';
 import Alert from 'react-bootstrap/Alert';
+import Dropdown from 'react-bootstrap/Dropdown';
+import DropdownButton from 'react-bootstrap/DropdownButton';
 
 interface Movie {
     tconst: string;
@@ -15,8 +17,13 @@ interface Movie {
     numvotes: string | null;
 }
 
-
 const PAGE_SIZE = 20;
+
+const SORT_OPTIONS = [
+    { value: 'new', label: 'New' },
+    { value: 'popular', label: 'Popular' },
+    { value: 'rating', label: 'Rating' },
+];
 
 function Movies() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -27,9 +34,10 @@ function Movies() {
     const [loadedKey, setLoadedKey] = useState('');
     const loading = loadedKey !== `${sortBy}:${page}`;
 
+    const sortLabel = SORT_OPTIONS.find(option => option.value === sortBy)?.label;
 
     useEffect(() => {
-        let cancelled = false; 
+        let cancelled = false;
         const key = `${sortBy}:${page}`;
         const offset = (page - 1) * PAGE_SIZE;
 
@@ -64,7 +72,7 @@ function Movies() {
 
     function changeSort(value: string) {
         setSortBy(value);
-        setPage(1); 
+        setPage(1);
     }
 
     function goToPage(next: number) {
@@ -76,17 +84,22 @@ function Movies() {
         <main className="movies-section">
 
             <div className="movies-toolbar">
-                <label htmlFor="sort-movies">Sort By</label>
-
-                <select
+                <DropdownButton
                     id="sort-movies"
-                    value={sortBy}
-                    onChange={event => changeSort(event.target.value)}
+                    variant="light"
+                    title={`Sort by: ${sortLabel}`}
+                    onSelect={key => key && changeSort(key)}
                 >
-                    <option value="new">New</option>
-                    <option value="popular">Popular</option>
-                    <option value="rating">Rating</option>
-                </select>
+                    {SORT_OPTIONS.map(option => (
+                        <Dropdown.Item
+                            key={option.value}
+                            eventKey={option.value}
+                            active={sortBy === option.value}
+                        >
+                            {option.label}
+                        </Dropdown.Item>
+                    ))}
+                </DropdownButton>
             </div>
 
             {error && <Alert variant="danger">Error: {error}</Alert>}
@@ -116,8 +129,7 @@ function Movies() {
                             <div className="movie-list-information">
                                 <span>Release date: {movie.released || 'Unknown'}</span>
                                 <span>Type: {movie.titleType || 'Unknown'}</span>
-                              <span>Rating: {movie.rating != null ? Number(movie.rating).toFixed(2) : '—'}</span>
-
+                                <span>Rating: {movie.rating != null ? Number(movie.rating).toFixed(2) : '—'}</span>
                             </div>
                         </div>
 
@@ -126,18 +138,18 @@ function Movies() {
             </div>
 
             <nav aria-label="Movie pages">
-    <Pagination className="justify-content-center mt-4">
-        <Pagination.Prev
-            disabled={page === 1 || loading}
-            onClick={() => goToPage(page - 1)}
-        />
-        <Pagination.Item active>{page}</Pagination.Item>
-        <Pagination.Next
-            disabled={!hasNext || loading}
-            onClick={() => goToPage(page + 1)}
-        />
-    </Pagination>
-</nav>
+                <Pagination className="justify-content-center mt-4">
+                    <Pagination.Prev
+                        disabled={page === 1 || loading}
+                        onClick={() => goToPage(page - 1)}
+                    />
+                    <Pagination.Item active>{page}</Pagination.Item>
+                    <Pagination.Next
+                        disabled={!hasNext || loading}
+                        onClick={() => goToPage(page + 1)}
+                    />
+                </Pagination>
+            </nav>
 
         </main>
     );

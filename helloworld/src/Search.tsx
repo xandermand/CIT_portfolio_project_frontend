@@ -4,6 +4,8 @@ import { apiRequest } from './services/api';
 import './Search.css';
 import Alert from 'react-bootstrap/Alert';
 import Spinner from 'react-bootstrap/Spinner';
+import Dropdown from 'react-bootstrap/Dropdown';
+import DropdownButton from 'react-bootstrap/DropdownButton';
 
 const PAGE_SIZE = 20;
 
@@ -56,6 +58,12 @@ function MoviePoster({ movie }: { movie: MovieResult }) {
     );
 }
 
+const SORT_OPTIONS = [
+    { value: 'rating', label: 'Rating' },
+    { value: 'numvotes', label: 'Popularity' },
+    { value: 'release', label: 'Newest' },
+];
+
 function Search() {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
@@ -70,6 +78,8 @@ function Search() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [sortBy, setSortBy] = useState('rating');
+
+    const sortLabel = SORT_OPTIONS.find(option => option.value === sortBy)?.label;
 
     useEffect(() => {
         setText(q);
@@ -148,35 +158,23 @@ apiRequest<MovieResult[]>(
             </form>
 
             <div className="search-toolbar">
-    <div className="search-tabs">
-        <button className="search-tab active" type="button">
-            Movie
-        </button>
-    </div>
-
-    <div className="search-sort">
-        <button
-            className={sortBy === 'rating' ? 'active' : ''}
-            onClick={() => setSortBy('rating')}
-        >
-            Rating
-        </button>
-
-        <button
-            className={sortBy === 'numvotes' ? 'active' : ''}
-            onClick={() => setSortBy('numvotes')}
-        >
-            Popularity
-        </button>
-
-        <button
-            className={sortBy === 'release' ? 'active' : ''}
-            onClick={() => setSortBy('release')}
-        >
-            Newest
-        </button>
-    </div>
-</div>
+                <DropdownButton
+                    id="search-sort"
+                    variant="light"
+                    title={`Sort by: ${sortLabel}`}
+                    onSelect={key => key && setSortBy(key)}
+                >
+                    {SORT_OPTIONS.map(option => (
+                        <Dropdown.Item
+                            key={option.value}
+                            eventKey={option.value}
+                            active={sortBy === option.value}
+                        >
+                            {option.label}
+                        </Dropdown.Item>
+                    ))}
+                </DropdownButton>
+            </div>
 
             {error && <Alert variant="danger">Error: {error}</Alert>}
             {!q && <p className="search-message">Type something in the search bar and press Enter.</p>}

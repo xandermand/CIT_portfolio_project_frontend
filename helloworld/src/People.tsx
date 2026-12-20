@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import './People.css';
 import Pagination from 'react-bootstrap/Pagination';
 import Alert from 'react-bootstrap/Alert';
+import Dropdown from 'react-bootstrap/Dropdown';
+import DropdownButton from 'react-bootstrap/DropdownButton';
 
 interface Person {
     nconst: string;
@@ -22,6 +24,12 @@ interface TMDBFindResponse {
 
 const PAGE_SIZE = 20;
 
+const SORT_OPTIONS = [
+    { value: 'name', label: 'Name' },
+    { value: 'birthyear', label: 'Birth year' },
+    { value: 'rating', label: 'Rating' },
+];
+
 function People() {
     const [people, setPeople] = useState<Person[]>([]);
     const [error, setError] = useState('');
@@ -36,8 +44,10 @@ function People() {
 
     const loading = loadedKey !== `${sortBy}:${page}`;
 
+    const sortLabel = SORT_OPTIONS.find(option => option.value === sortBy)?.label;
+
     useEffect(() => {
-        let cancelled = false; 
+        let cancelled = false;
         const key = `${sortBy}:${page}`;
         const offset = (page - 1) * PAGE_SIZE;
 
@@ -97,7 +107,6 @@ function People() {
                 })
             );
 
-           
             setPersonImages(current => ({ ...current, ...images }));
         }
 
@@ -126,17 +135,22 @@ function People() {
         <main className="people-section">
 
             <div className="people-toolbar">
-                <label htmlFor="sort-people">Sort By</label>
-
-                <select
+                <DropdownButton
                     id="sort-people"
-                    value={sortBy}
-                    onChange={event => changeSort(event.target.value)}
+                    variant="light"
+                    title={`Sort by: ${sortLabel}`}
+                    onSelect={key => key && changeSort(key)}
                 >
-                    <option value="name">Name</option>
-                    <option value="birthyear">Birth year</option>
-                    <option value="rating">Rating</option>
-                </select>
+                    {SORT_OPTIONS.map(option => (
+                        <Dropdown.Item
+                            key={option.value}
+                            eventKey={option.value}
+                            active={sortBy === option.value}
+                        >
+                            {option.label}
+                        </Dropdown.Item>
+                    ))}
+                </DropdownButton>
             </div>
 
             {error && <Alert variant="danger">Error: {error}</Alert>}
@@ -167,14 +181,14 @@ function People() {
                             </Link>
 
                             <div className="person-information">
-                              <div className="person-basic-information">
-                                  <span>Profession: —</span>
-                                  <span>Birth year: {person.birthyear ?? 'Unknown'}</span>
-                                  <span>Death year: {person.deathyear ?? '—'}</span>
-                              </div>
+                                <div className="person-basic-information">
+                                    <span>Profession: —</span>
+                                    <span>Birth year: {person.birthyear ?? 'Unknown'}</span>
+                                    <span>Death year: {person.deathyear ?? '—'}</span>
+                                </div>
 
-                              <span>Rating: {person.rating != null ? Number(person.rating).toFixed(2) : '—'}</span>
-                          </div>
+                                <span>Rating: {person.rating != null ? Number(person.rating).toFixed(2) : '—'}</span>
+                            </div>
                         </div>
 
                         <button
@@ -192,18 +206,18 @@ function People() {
             </div>
 
             <nav aria-label="People pages">
-    <Pagination className="justify-content-center mt-4">
-        <Pagination.Prev
-            disabled={page === 1 || loading}
-            onClick={() => goToPage(page - 1)}
-        />
-        <Pagination.Item active>{page}</Pagination.Item>
-        <Pagination.Next
-            disabled={!hasNext || loading}
-            onClick={() => goToPage(page + 1)}
-        />
-    </Pagination>
-</nav>
+                <Pagination className="justify-content-center mt-4">
+                    <Pagination.Prev
+                        disabled={page === 1 || loading}
+                        onClick={() => goToPage(page - 1)}
+                    />
+                    <Pagination.Item active>{page}</Pagination.Item>
+                    <Pagination.Next
+                        disabled={!hasNext || loading}
+                        onClick={() => goToPage(page + 1)}
+                    />
+                </Pagination>
+            </nav>
 
         </main>
     );

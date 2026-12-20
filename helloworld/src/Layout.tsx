@@ -71,7 +71,7 @@ function Layout() {
 
                     <Nav aria-label="Main navigation">
                         <Nav.Link as={NavLink} to="/movies" onClick={() => setMenuOpen(false)}>
-                            All
+                            Movies
                         </Nav.Link>
                         <Nav.Link as={NavLink} to="/people" onClick={() => setMenuOpen(false)}>
                             People

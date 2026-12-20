@@ -14,12 +14,18 @@ function Layout() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const location = useLocation();
+    const [searchType, setSearchType] = useState<'movie' | 'people'>('movie');
 
     useEffect(() => {
     getCurrentUser()
         .then(user => setIsLoggedIn(user !== null))
         .catch(() => setIsLoggedIn(false));
 }, [location.pathname]);
+
+useEffect(() => {
+    setSearchText(searchParams.get('q') ?? '');
+    setSearchType(searchParams.get('type') === 'people' ? 'people' : 'movie');
+}, [searchParams]);
 
     useEffect(() => {
     document.body.classList.toggle('dark-mode', darkMode);
@@ -31,13 +37,15 @@ function Layout() {
     }, [searchParams]);
 
     function handleSearch(event: FormEvent) {
-        event.preventDefault();
-        const q = searchText.trim();
-        if (q) {
-            navigate(`/search?q=${encodeURIComponent(q)}`);
-            setMenuOpen(false);
-        }
+    event.preventDefault();
+
+    const q = searchText.trim();
+
+    if (q) {
+        navigate(`/search?q=${encodeURIComponent(q)}&type=${searchType}`);
+        setMenuOpen(false);
     }
+}
 
     return (
         <div className="page">
@@ -55,19 +63,33 @@ function Layout() {
 
                 <Navbar.Collapse id="main-navbar">
                     <Form
-                        className="flex-grow-1 my-2 my-lg-0 mx-lg-3"
-                        role="search"
-                        onSubmit={handleSearch}
-                    >
-                        <Form.Control
-                            type="search"
-                            name="q"
-                            value={searchText}
-                            onChange={event => setSearchText(event.target.value)}
-                            placeholder="Search movies and people..."
-                            aria-label="Search movies and people"
-                        />
-                    </Form>
+    className="flex-grow-1 my-2 my-lg-0 mx-lg-3"
+    role="search"
+    onSubmit={handleSearch}
+>
+    <div className="d-flex gap-2">
+        <Form.Select
+            aria-label="Search category"
+            value={searchType}
+            onChange={event =>
+                setSearchType(event.target.value as 'movie' | 'people')
+            }
+            style={{ maxWidth: '120px' }}
+        >
+            <option value="movie">Movies</option>
+            <option value="people">People</option>
+        </Form.Select>
+
+        <Form.Control
+            type="search"
+            name="q"
+            value={searchText}
+            onChange={event => setSearchText(event.target.value)}
+            placeholder={`Search ${searchType}...`}
+            aria-label="Search"
+        />
+    </div>
+</Form>
 
                     <Nav aria-label="Main navigation">
                         <Nav.Link as={NavLink} to="/movies" onClick={() => setMenuOpen(false)}>

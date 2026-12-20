@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { getCurrentUser } from './services/auth';
 import { getHistory, type HistoryItem } from './services/history';
 import './Homepage.css';
+import Alert from 'react-bootstrap/Alert';
 
 
 interface Movie {
@@ -98,15 +99,18 @@ function App() {
                         ))}
                     </div>
 
-                    {error && <p className="error-message">Error: {error}</p>}
-
+                    {error && <Alert variant="danger">Error: {error}</Alert>}
                     <div className="movie-grid">
                         {movies
     .filter(movie => movie.poster && !brokenPosters.includes(movie.tconst)&& movie.titleType && movie.titleType.toLowerCase() !== 'tvepisode') 
     
     .slice(0, 14)
     .map(movie => (
-                            <a className="movie-card" key={movie.tconst} href={`/movie/${movie.tconst}`} >
+                            <Link
+    className="movie-card"
+    key={movie.tconst}
+    to={`/movie/${movie.tconst}`}
+>
                                 <img
     src={movie.poster}
     alt={`${movie.title} poster`}
@@ -115,7 +119,7 @@ function App() {
         setBrokenPosters(current => [...current, movie.tconst]);
     }}
 />
-                            </a>
+                            </Link>
                         ))}
                     </div>
                 </section>

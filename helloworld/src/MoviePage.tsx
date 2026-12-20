@@ -6,6 +6,7 @@ import './Homepage.css';
 import './MoviePage.css';
 import { getCurrentUser, authenticatedRequest, type CurrentUser } from './services/auth';
 import { recordVisit } from './services/history';
+import Spinner from 'react-bootstrap/Spinner';
 
 
 interface Bookmark {
@@ -226,7 +227,12 @@ async function removeRating() {
     }
 
     if (!movie) {
-        return <p>Loading movie...</p>;
+        return (
+            <div className="text-center my-5">
+                <Spinner animation="border" role="status" />
+                <div>Loading movie…</div>
+            </div>
+        );
     }
 
     return (

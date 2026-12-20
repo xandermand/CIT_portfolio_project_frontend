@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from './services/api';
 import { Link } from 'react-router-dom';
 import './Movies.css';
+import Pagination from 'react-bootstrap/Pagination';
+import Alert from 'react-bootstrap/Alert';
 
 interface Movie {
     tconst: string;
@@ -87,8 +89,7 @@ function Movies() {
                 </select>
             </div>
 
-            {error && <p className="error-message">Error: {error}</p>}
-
+            {error && <Alert variant="danger">Error: {error}</Alert>}
             <div className="movies-list">
                 {movies.map(movie => (
                     <article className="movie-list-card" key={movie.tconst}>
@@ -124,27 +125,19 @@ function Movies() {
                 ))}
             </div>
 
-            <nav className="movies-pagination" aria-label="Movie pages">
-                <button
-                    className="movies-page-button"
-                    type="button"
-                    disabled={page === 1 || loading}
-                    onClick={() => goToPage(page - 1)}
-                >
-                    Previous
-                </button>
-
-                <span>Page {page}</span>
-
-                <button
-                    className="movies-page-button"
-                    type="button"
-                    disabled={!hasNext || loading}
-                    onClick={() => goToPage(page + 1)}
-                >
-                    Next
-                </button>
-            </nav>
+            <nav aria-label="Movie pages">
+    <Pagination className="justify-content-center mt-4">
+        <Pagination.Prev
+            disabled={page === 1 || loading}
+            onClick={() => goToPage(page - 1)}
+        />
+        <Pagination.Item active>{page}</Pagination.Item>
+        <Pagination.Next
+            disabled={!hasNext || loading}
+            onClick={() => goToPage(page + 1)}
+        />
+    </Pagination>
+</nav>
 
         </main>
     );

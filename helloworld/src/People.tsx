@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { apiRequest } from './services/api';
 import { Link } from 'react-router-dom';
 import './People.css';
+import Pagination from 'react-bootstrap/Pagination';
+import Alert from 'react-bootstrap/Alert';
 
 interface Person {
     nconst: string;
@@ -137,8 +139,7 @@ function People() {
                 </select>
             </div>
 
-            {error && <p className="error-message">Error: {error}</p>}
-
+            {error && <Alert variant="danger">Error: {error}</Alert>}
             <div className="people-list">
                 {people.map(person => (
                     <article className="person-card" key={person.nconst}>
@@ -190,27 +191,19 @@ function People() {
                 ))}
             </div>
 
-            <nav className="people-pagination" aria-label="People pages">
-                <button
-                    className="page-button"
-                    type="button"
-                    disabled={page === 1 || loading}
-                    onClick={() => goToPage(page - 1)}
-                >
-                    Previous
-                </button>
-
-                <span>Page {page}</span>
-
-                <button
-                    className="page-button"
-                    type="button"
-                    disabled={!hasNext || loading}
-                    onClick={() => goToPage(page + 1)}
-                >
-                    Next
-                </button>
-            </nav>
+            <nav aria-label="People pages">
+    <Pagination className="justify-content-center mt-4">
+        <Pagination.Prev
+            disabled={page === 1 || loading}
+            onClick={() => goToPage(page - 1)}
+        />
+        <Pagination.Item active>{page}</Pagination.Item>
+        <Pagination.Next
+            disabled={!hasNext || loading}
+            onClick={() => goToPage(page + 1)}
+        />
+    </Pagination>
+</nav>
 
         </main>
     );

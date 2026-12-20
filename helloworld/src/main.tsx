@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-// import './index.css'
 import App from './App.tsx'
 import People from './People.tsx';
 import Users from './Users.tsx';
@@ -14,6 +13,7 @@ import Settings from './Settings.tsx';
 import Search from './Search.tsx';
 import Account from './Account.tsx';
 import Lists from './Lists';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 
 

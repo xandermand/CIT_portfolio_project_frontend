@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiRequest } from "./services/api";
-import LogoutButton from './LogoutButton.tsx';
 
 
 interface User {

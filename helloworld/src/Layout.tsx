@@ -18,8 +18,9 @@ function Layout() {
 }, [location.pathname]);
 
     useEffect(() => {
-        document.body.classList.toggle('dark-mode', darkMode);
-    }, [darkMode]);
+    document.body.classList.toggle('dark-mode', darkMode);
+    document.documentElement.setAttribute('data-bs-theme', darkMode ? 'dark' : 'light');
+}, [darkMode]);
 
     useEffect(() => {
         setSearchText(searchParams.get('q') ?? '');

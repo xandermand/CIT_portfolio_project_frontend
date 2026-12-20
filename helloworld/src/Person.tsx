@@ -4,6 +4,8 @@ import { useParams } from 'react-router';
 import { Link } from 'react-router-dom';
 import './Person.css';
 import { recordVisit } from './services/history';
+import Alert from 'react-bootstrap/Alert';
+import Spinner from 'react-bootstrap/Spinner';
 
 interface KnownForTitle {
     tconst: string;
@@ -106,13 +108,20 @@ function PersonDetail() {
 }, [person]);
 
     if (loading) {
-        return <main className="person-detail"><p>Loading...</p></main>;
+        return (
+            <main className="person-detail">
+                <div className="text-center my-5">
+                    <Spinner animation="border" role="status" />
+                    <div>Loading…</div>
+                </div>
+            </main>
+        );
     }
 
     if (error || !person) {
         return (
             <main className="person-detail">
-                <p className="error-message">Error: {error || 'Person not found'}</p>
+                <Alert variant="danger">Error: {error || 'Person not found'}</Alert>
                 <Link to="/people">Back to people</Link>
             </main>
         );

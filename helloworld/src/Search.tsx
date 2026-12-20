@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest } from './services/api';
 import './Search.css';
+import Alert from 'react-bootstrap/Alert';
+import Spinner from 'react-bootstrap/Spinner';
 
 const PAGE_SIZE = 20;
 
@@ -22,18 +24,11 @@ interface PersonResult {
     deathyear: number | null;
     rating: number | string | null;
     professions: string[] | null;
+    
 }
 
 type Tab = 'Movie' | 'People';
 
-function formatType(type: string | null): string {
-    if (!type) return 'Movie';
-    const spaced = type
-        .replace(/([a-z])([A-Z])/g, '$1 $2')
-        .toLowerCase()
-        .replace(/^tv/, 'TV');
-    return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-}
 
 function formatProfessions(professions: string[] | null): string {
     if (!professions || professions.length === 0) return '—';
@@ -67,7 +62,7 @@ function Search() {
     const q = (searchParams.get('q') ?? '').trim();
 
     const [text, setText] = useState(q);
-    const [tab, setTab] = useState<Tab>('Movie');
+    const [tab] = useState<Tab>('Movie');
     const [movies, setMovies] = useState<MovieResult[]>([]);
     const [people, setPeople] = useState<PersonResult[]>([]);
     const [moreMovies, setMoreMovies] = useState(false);
@@ -183,10 +178,14 @@ apiRequest<MovieResult[]>(
     </div>
 </div>
 
-            {error && <p className="error-message">Error: {error}</p>}
-
+            {error && <Alert variant="danger">Error: {error}</Alert>}
             {!q && <p className="search-message">Type something in the search bar and press Enter.</p>}
-            {q && loading && <p className="search-message">Searching…</p>}
+            {q && loading && (
+                <div className="text-center my-4">
+                    <Spinner animation="border" role="status" />
+                    <div>Searching…</div>
+                </div>
+            )}
             {q && !loading && !error && resultCount === 0 && (
                 <p className="search-message">
                     No {tab === 'Movie' ? 'movies' : 'people'} found for “{q}”.

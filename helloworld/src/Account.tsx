@@ -1,5 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Alert from 'react-bootstrap/Alert';
+import Button from 'react-bootstrap/Button';
+import Card from 'react-bootstrap/Card';
+import Form from 'react-bootstrap/Form';
+import Nav from 'react-bootstrap/Nav';
+import Spinner from 'react-bootstrap/Spinner';
 import { getCurrentUser, login, register, type CurrentUser } from './services/auth';
 import LogoutButton from './LogoutButton';
 import './Account.css';
@@ -30,23 +36,23 @@ function Account() {
     const [confirm, setConfirm] = useState('');
 
     useEffect(() => {
-    let cancelled = false;
+        let cancelled = false;
 
-    getCurrentUser()
-        .then(user => {
-            if (cancelled) return;
+        getCurrentUser()
+            .then(user => {
+                if (cancelled) return;
 
-            setCurrentUser(user);
-            setChecking(false);
-        })
-        .catch(err => {
-            if (cancelled) return;
-            setError(messageOf(err));
-            setChecking(false);
-        });
+                setCurrentUser(user);
+                setChecking(false);
+            })
+            .catch(err => {
+                if (cancelled) return;
+                setError(messageOf(err));
+                setChecking(false);
+            });
 
-    return () => { cancelled = true; };
-}, []);
+        return () => { cancelled = true; };
+    }, []);
 
     async function goToProfile() {
         const user = await getCurrentUser();
@@ -129,142 +135,169 @@ function Account() {
     }
 
     if (checking) {
-    return (
-        <main className="account-page">
-            <p className="account-message">Loading…</p>
-        </main>
-    );
-}
-
-if (currentUser) {
-    return (
-        <main className="account-page">
-            <div className="account-card">
-                <h1>Manage account</h1>
-
-                <p>Username: {currentUser.username}</p>
-                <p>Email: {currentUser.email}</p>
-
-                <button
-                    type="button"
-                    className="account-submit"
-                    onClick={() => navigate(`/users/${currentUser.user_id}`)}
-                >
-                    View profile
-                </button>
-
-                <LogoutButton userId={currentUser.user_id} />
-            </div>
-        </main>
-    );
-}
-
-    return (
-        <main className="account-page">
-            <div className="account-card">
-
-                <div className="account-tabs" role="group" aria-label="Account">
-                    {(['Log in', 'Register'] as Mode[]).map(name => (
-                        <button
-                            key={name}
-                            type="button"
-                            className={`account-tab${mode === name ? ' active' : ''}`}
-                            aria-pressed={mode === name}
-                            onClick={() => switchMode(name)}
-                        >
-                            {name}
-                        </button>
-                    ))}
+        return (
+            <main className="account-page">
+                <div className="text-center my-5">
+                    <Spinner animation="border" role="status">
+                        <span className="visually-hidden">Loading…</span>
+                    </Spinner>
                 </div>
+            </main>
+        );
+    }
 
-                <h1>{mode === 'Log in' ? 'Log in' : 'Create account'}</h1>
+    if (currentUser) {
+        return (
+            <main className="account-page">
+                <Card className="account-card">
+                    <Card.Body>
+                        <h1 className="h3 mb-3">Manage account</h1>
 
-                {error && <p className="account-error" role="alert">{error}</p>}
+                        <p className="mb-1"><strong>Username:</strong> {currentUser.username}</p>
+                        <p className="mb-3"><strong>Email:</strong> {currentUser.email}</p>
 
-                {mode === 'Log in' ? (
-                    <form className="account-form" onSubmit={handleLogin}>
-                        <label htmlFor="login-email">Email</label>
-                        <input
-                            id="login-email"
-                            type="email"
-                            autoComplete="email"
-                            value={loginEmail}
-                            onChange={event => setLoginEmail(event.target.value)}
-                        />
+                        <div className="d-flex gap-2">
+                            <Button onClick={() => navigate(`/users/${currentUser.user_id}`)}>
+                                View profile
+                            </Button>
 
-                        <label htmlFor="login-password">Password</label>
-                        <input
-                            id="login-password"
-                            type="password"
-                            autoComplete="current-password"
-                            value={loginPassword}
-                            onChange={event => setLoginPassword(event.target.value)}
-                        />
+                            
+                            <LogoutButton
+                                userId={currentUser.user_id}
+                                onLogout={() => setCurrentUser(null)}
+                            />
+                        </div>
+                    </Card.Body>
+                </Card>
+            </main>
+        );
+    }
 
-                        <button className="account-submit" type="submit" disabled={busy}>
-                            {busy ? 'Logging in…' : 'Log in'}
-                        </button>
+    return (
+        <main className="account-page">
+            <Card className="account-card">
+                <Card.Body>
 
-                        <p className="account-switch">
-                            No account yet?{' '}
-                            <button type="button" onClick={() => switchMode('Register')}>
-                                Register
-                            </button>
-                        </p>
-                    </form>
-                ) : (
-                    <form className="account-form" onSubmit={handleRegister}>
-                        <label htmlFor="register-username">Username</label>
-                        <input
-                            id="register-username"
-                            type="text"
-                            autoComplete="username"
-                            value={username}
-                            onChange={event => setUsername(event.target.value)}
-                        />
+                    <Nav
+                        variant="pills"
+                        className="mb-3"
+                        activeKey={mode}
+                        onSelect={key => key && switchMode(key as Mode)}
+                    >
+                        <Nav.Item>
+                            <Nav.Link eventKey="Log in">Log in</Nav.Link>
+                        </Nav.Item>
+                        <Nav.Item>
+                            <Nav.Link eventKey="Register">Register</Nav.Link>
+                        </Nav.Item>
+                    </Nav>
 
-                        <label htmlFor="register-email">Email</label>
-                        <input
-                            id="register-email"
-                            type="email"
-                            autoComplete="email"
-                            value={email}
-                            onChange={event => setEmail(event.target.value)}
-                        />
-                        <span className="account-hint">Must end in .com or .dk</span>
+                    <h1 className="h3 mb-3">{mode === 'Log in' ? 'Log in' : 'Create account'}</h1>
 
-                        <label htmlFor="register-password">Password</label>
-                        <input
-                            id="register-password"
-                            type="password"
-                            autoComplete="new-password"
-                            value={password}
-                            onChange={event => setPassword(event.target.value)}
-                        />
-                        <span className="account-hint">At least 8 characters</span>
+                    {error && <Alert variant="danger">{error}</Alert>}
 
-                        <label htmlFor="register-confirm">Confirm password</label>
-                        <input
-                            id="register-confirm"
-                            type="password"
-                            autoComplete="new-password"
-                            value={confirm}
-                            onChange={event => setConfirm(event.target.value)}
-                        />
+                    {mode === 'Log in' ? (
+                        <Form onSubmit={handleLogin}>
+                            <Form.Group className="mb-3" controlId="login-email">
+                                <Form.Label>Email</Form.Label>
+                                <Form.Control
+                                    type="email"
+                                    autoComplete="email"
+                                    value={loginEmail}
+                                    onChange={event => setLoginEmail(event.target.value)}
+                                />
+                            </Form.Group>
 
-                        <button className="account-submit" type="submit" disabled={busy}>
-                            {busy ? 'Creating account…' : 'Create account'}
-                        </button>
+                            <Form.Group className="mb-3" controlId="login-password">
+                                <Form.Label>Password</Form.Label>
+                                <Form.Control
+                                    type="password"
+                                    autoComplete="current-password"
+                                    value={loginPassword}
+                                    onChange={event => setLoginPassword(event.target.value)}
+                                />
+                            </Form.Group>
 
-                        <p className="account-switch">
-                            Already have an account?{' '}
-                            <button type="button" onClick={() => switchMode('Log in')}>
-                                Log in
-                            </button>
-                        </p>
-                    </form>
-                )}
-            </div>
+                            <Button type="submit" className="w-100" disabled={busy}>
+                                {busy && <Spinner as="span" animation="border" size="sm" className="me-2" />}
+                                {busy ? 'Logging in…' : 'Log in'}
+                            </Button>
+
+                            <p className="text-center mt-3 mb-0">
+                                No account yet?{' '}
+                                <Button
+                                    variant="link"
+                                    className="p-0 align-baseline"
+                                    onClick={() => switchMode('Register')}
+                                >
+                                    Register
+                                </Button>
+                            </p>
+                        </Form>
+                    ) : (
+                        <Form onSubmit={handleRegister}>
+                            <Form.Group className="mb-3" controlId="register-username">
+                                <Form.Label>Username</Form.Label>
+                                <Form.Control
+                                    type="text"
+                                    autoComplete="username"
+                                    value={username}
+                                    onChange={event => setUsername(event.target.value)}
+                                />
+                            </Form.Group>
+
+                            <Form.Group className="mb-3" controlId="register-email">
+                                <Form.Label>Email</Form.Label>
+                                <Form.Control
+                                    type="email"
+                                    autoComplete="email"
+                                    value={email}
+                                    onChange={event => setEmail(event.target.value)}
+                                />
+                                <Form.Text muted>Must end in .com or .dk</Form.Text>
+                            </Form.Group>
+
+                            <Form.Group className="mb-3" controlId="register-password">
+                                <Form.Label>Password</Form.Label>
+                                <Form.Control
+                                    type="password"
+                                    autoComplete="new-password"
+                                    value={password}
+                                    onChange={event => setPassword(event.target.value)}
+                                />
+                                <Form.Text muted>At least 8 characters</Form.Text>
+                            </Form.Group>
+
+                            <Form.Group className="mb-3" controlId="register-confirm">
+                                <Form.Label>Confirm password</Form.Label>
+                                <Form.Control
+                                    type="password"
+                                    autoComplete="new-password"
+                                    value={confirm}
+                                    onChange={event => setConfirm(event.target.value)}
+                                />
+                            </Form.Group>
+
+                            <Button type="submit" className="w-100" disabled={busy}>
+                                {busy && <Spinner as="span" animation="border" size="sm" className="me-2" />}
+                                {busy ? 'Creating account…' : 'Create account'}
+                            </Button>
+
+                            <p className="text-center mt-3 mb-0">
+                                Already have an account?{' '}
+                                <Button
+                                    variant="link"
+                                    className="p-0 align-baseline"
+                                    onClick={() => switchMode('Log in')}
+                                >
+                                    Log in
+                                </Button>
+                            </p>
+                        </Form>
+                    )}
+
+                </Card.Body>
+            </Card>
         </main>
     );
 }

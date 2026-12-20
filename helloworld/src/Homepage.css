@@ -79,7 +79,7 @@
     --small-radius: 12px;
 }
 
-body {
+html body {
     margin: 0;
     padding: 32px 20px;
     background: var(--page-background);

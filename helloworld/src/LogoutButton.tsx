@@ -1,23 +1,31 @@
 import { useNavigate } from 'react-router-dom';
+import Button from 'react-bootstrap/Button';
 import { getTokenUserId, logout } from './services/auth';
-import './Account.css';
 
-function LogoutButton({ userId }: { userId?: string }) {
+interface LogoutButtonProps {
+    userId?: string;
+    onLogout?: () => void;
+}
+
+function LogoutButton({ userId, onLogout }: LogoutButtonProps) {
     const navigate = useNavigate();
 
     if (!userId || getTokenUserId() !== String(userId)) return null;
 
     return (
-        <button
-            className="logout-button"
-            type="button"
+        <Button
+            variant="outline-secondary"
             onClick={() => {
                 logout();
-                navigate('/account');
+                if (onLogout) {
+                    onLogout();
+                } else {
+                    navigate('/account');
+                }
             }}
         >
             Log out
-        </button>
+        </Button>
     );
 }
 

@@ -66,8 +66,6 @@
     margin: 4px 0 0;
 }
 
-/* ---------- Right column ---------- */
-
 .person-detail-main {
     display: flex;
     flex-direction: column;
@@ -317,4 +315,14 @@
     align-items: center;
     justify-content: center;
     background: var(--surface);
+}
+.person-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.person-detail-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }

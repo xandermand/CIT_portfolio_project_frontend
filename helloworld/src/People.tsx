@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiRequest } from './services/api';
 import { Link } from 'react-router-dom';
 import './People.css';
@@ -7,38 +6,111 @@ import './People.css';
 interface Person {
     nconst: string;
     name: string;
-    birthyear: number;
+    birthyear: number | null;
     deathyear: number | null;
     rating: number | null;
 }
+interface TMDBPerson {
+    profile_path: string | null;
+}
+
+interface TMDBFindResponse {
+    person_results: TMDBPerson[];
+}
+
+const PAGE_SIZE = 20;
 
 function People() {
     const [people, setPeople] = useState<Person[]>([]);
     const [error, setError] = useState('');
-    const [sortBy, setSortBy] = useState('name');
+    const [sortBy, setSortBy] = useState('rating');
+    const [page, setPage] = useState(1);
+    const [hasNext, setHasNext] = useState(false);
+    const [loadedKey, setLoadedKey] = useState('');
     const [favorites, setFavorites] = useState<string[]>([]);
+    const [personImages, setPersonImages] = useState<Record<string, string>>({});
+
+    const triedImages = useRef<Set<string>>(new Set());
+
+    const loading = loadedKey !== `${sortBy}:${page}`;
 
     useEffect(() => {
-        apiRequest<Person[]>('/people?limit=100&offset=0')
-            .then(data => setPeople(data))
-            .catch(error => setError(error.message));
-    }, []);
+        let cancelled = false; 
+        const key = `${sortBy}:${page}`;
+        const offset = (page - 1) * PAGE_SIZE;
 
-    const sortedPeople = [...people].sort((a, b) => {
-        if (sortBy === 'name') {
-            return a.name.localeCompare(b.name);
+        apiRequest<Person[]>(`/people?limit=${PAGE_SIZE + 1}&offset=${offset}&orderBy=${sortBy}`)
+            .then(data => {
+                if (cancelled) return;
+                setPeople(data.slice(0, PAGE_SIZE));
+                setHasNext(data.length > PAGE_SIZE);
+                setError('');
+            })
+            .catch(error => {
+                if (!cancelled) setError(error.message);
+            })
+            .finally(() => {
+                if (!cancelled) setLoadedKey(key);
+            });
+
+        return () => { cancelled = true; };
+    }, [sortBy, page]);
+
+    useEffect(() => {
+        const apiKey = import.meta.env.VITE_TMDB_API_KEY;
+
+        const missing = people.filter(person => !triedImages.current.has(person.nconst));
+        if (missing.length === 0) {
+            return;
+        }
+        missing.forEach(person => triedImages.current.add(person.nconst));
+
+        async function loadPersonImages() {
+            const images: Record<string, string> = {};
+
+            await Promise.all(
+                missing.map(async person => {
+                    try {
+                        const response = await fetch(
+                            `https://api.themoviedb.org/3/find/${person.nconst}?external_source=imdb_id&api_key=${apiKey}`
+                        );
+
+                        if (!response.ok) {
+                            return;
+                        }
+
+                        const data: TMDBFindResponse = await response.json();
+
+                        if (data.person_results.length > 0) {
+                            const profilePath = data.person_results[0].profile_path;
+
+                            if (profilePath) {
+                                images[person.nconst] =
+                                    `https://image.tmdb.org/t/p/w185${profilePath}`;
+                            }
+                        }
+                    } catch (error) {
+                        console.error(`Could not load image for ${person.name}`, error);
+                    }
+                })
+            );
+
+           
+            setPersonImages(current => ({ ...current, ...images }));
         }
 
-        if (sortBy === 'birthyear') {
-            return a.birthyear - b.birthyear;
-        }
+        loadPersonImages();
+    }, [people]);
 
-        if (sortBy === 'rating') {
-            return (b.rating ?? 0) - (a.rating ?? 0);
-        }
+    function changeSort(value: string) {
+        setSortBy(value);
+        setPage(1);
+    }
 
-        return 0;
-    });
+    function goToPage(next: number) {
+        setPage(next);
+        window.scrollTo({ top: 0 });
+    }
 
     function toggleFavorite(nconst: string) {
         if (favorites.includes(nconst)) {
@@ -57,7 +129,7 @@ function People() {
                 <select
                     id="sort-people"
                     value={sortBy}
-                    onChange={event => setSortBy(event.target.value)}
+                    onChange={event => changeSort(event.target.value)}
                 >
                     <option value="name">Name</option>
                     <option value="birthyear">Birth year</option>
@@ -68,14 +140,21 @@ function People() {
             {error && <p className="error-message">Error: {error}</p>}
 
             <div className="people-list">
-                {sortedPeople.map(person => (
+                {people.map(person => (
                     <article className="person-card" key={person.nconst}>
 
                         <Link
                             className="person-image"
                             to={`/people/${person.nconst}`}
                         >
-                            Person Image
+                            {personImages[person.nconst] ? (
+                                <img
+                                    src={personImages[person.nconst]}
+                                    alt={`${person.name} profile`}
+                                />
+                            ) : (
+                                'No image'
+                            )}
                         </Link>
 
                         <div className="person-details">
@@ -110,6 +189,28 @@ function People() {
                     </article>
                 ))}
             </div>
+
+            <nav className="people-pagination" aria-label="People pages">
+                <button
+                    className="page-button"
+                    type="button"
+                    disabled={page === 1 || loading}
+                    onClick={() => goToPage(page - 1)}
+                >
+                    Previous
+                </button>
+
+                <span>Page {page}</span>
+
+                <button
+                    className="page-button"
+                    type="button"
+                    disabled={!hasNext || loading}
+                    onClick={() => goToPage(page + 1)}
+                >
+                    Next
+                </button>
+            </nav>
 
         </main>
     );

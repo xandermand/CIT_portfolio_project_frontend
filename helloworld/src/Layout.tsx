@@ -1,14 +1,36 @@
-
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useNavigate, useSearchParams,useLocation } from 'react-router-dom';
 import './Homepage.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { getCurrentUser } from './services/auth';
 
 function Layout() {
     const [darkMode, setDarkMode] = useState(false);
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const [searchText, setSearchText] = useState(searchParams.get('q') ?? '');
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const location = useLocation();
 
-useEffect(() => {
-    document.body.classList.toggle('dark-mode', darkMode);
-}, [darkMode]);
+    useEffect(() => {
+    getCurrentUser()
+        .then(user => setIsLoggedIn(user !== null))
+        .catch(() => setIsLoggedIn(false));
+}, [location.pathname]);
+
+    useEffect(() => {
+        document.body.classList.toggle('dark-mode', darkMode);
+    }, [darkMode]);
+
+    useEffect(() => {
+        setSearchText(searchParams.get('q') ?? '');
+    }, [searchParams]);
+
+    function handleSearch(event: FormEvent) {
+        event.preventDefault();
+        const q = searchText.trim();
+        if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+    }
+
     return (
         <div className="page">
             <header className="site-header">
@@ -16,13 +38,15 @@ useEffect(() => {
                     MovieList
                 </Link>
 
-                <form className="search-form" action="/search" method="get">
+                <form className="search-form" onSubmit={handleSearch}>
                     <input
                         className="search-bar"
                         type="search"
                         name="q"
-                        placeholder="Search movies..."
-                        aria-label="Search movies"
+                        value={searchText}
+                        onChange={event => setSearchText(event.target.value)}
+                        placeholder="Search movies and people..."
+                        aria-label="Search movies and people"
                     />
                 </form>
 
@@ -34,11 +58,12 @@ useEffect(() => {
                 </nav>
 
                 <Link className="account-link" to="/account">
-                    Create account / Manage account
+                {isLoggedIn ? 'Manage account' : 'Create account / Sign in'}
                 </Link>
             </header>
 
-        <Outlet context={{ darkMode, setDarkMode }} />        </div>
+            <Outlet context={{ darkMode, setDarkMode }} />
+        </div>
     );
 }
 

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { apiRequest } from './services/api';
 import { Link } from 'react-router-dom';
@@ -14,30 +13,62 @@ interface Movie {
     numvotes: string | null;
 }
 
+
+const PAGE_SIZE = 20;
+
 function Movies() {
     const [movies, setMovies] = useState<Movie[]>([]);
     const [error, setError] = useState('');
     const [sortBy, setSortBy] = useState('new');
+    const [page, setPage] = useState(1);
+    const [hasNext, setHasNext] = useState(false);
+    const [loadedKey, setLoadedKey] = useState('');
+    const loading = loadedKey !== `${sortBy}:${page}`;
+
 
     useEffect(() => {
-        apiRequest<Movie[]>('/movies?limit=194081&offset=0')
-            .then(data => setMovies(data))
-            .catch(error => setError(error.message));
-    }, []);
+        let cancelled = false; 
+        const key = `${sortBy}:${page}`;
+        const offset = (page - 1) * PAGE_SIZE;
 
-    const sortedMovies = [...movies].sort((a, b) => {
-    if (sortBy === 'new') {
-        return (b.released ?? '').localeCompare(a.released ?? '');
+        let orderBy = 'release';
+
+        if (sortBy === 'popular') {
+            orderBy = 'numvotes';
+        }
+
+        if (sortBy === 'rating') {
+            orderBy = 'rating';
+        }
+
+        apiRequest<Movie[]>(
+            `/movies?limit=${PAGE_SIZE + 1}&offset=${offset}&orderBy=${orderBy}`
+        )
+            .then(data => {
+                if (cancelled) return;
+                setMovies(data.slice(0, PAGE_SIZE));
+                setHasNext(data.length > PAGE_SIZE);
+                setError('');
+            })
+            .catch(error => {
+                if (!cancelled) setError(error.message);
+            })
+            .finally(() => {
+                if (!cancelled) setLoadedKey(key);
+            });
+
+        return () => { cancelled = true; };
+    }, [sortBy, page]);
+
+    function changeSort(value: string) {
+        setSortBy(value);
+        setPage(1); 
     }
 
-    if (sortBy === 'popular') {
-        return Number(b.numvotes ?? -1) - Number(a.numvotes ?? -1);    }
-
-    if (sortBy === 'rating') {
-        return Number(b.rating ?? -1) - Number(a.rating ?? -1);    }
-
-    return 0;
-});
+    function goToPage(next: number) {
+        setPage(next);
+        window.scrollTo({ top: 0 });
+    }
 
     return (
         <main className="movies-section">
@@ -48,7 +79,7 @@ function Movies() {
                 <select
                     id="sort-movies"
                     value={sortBy}
-                    onChange={event => setSortBy(event.target.value)}
+                    onChange={event => changeSort(event.target.value)}
                 >
                     <option value="new">New</option>
                     <option value="popular">Popular</option>
@@ -59,7 +90,7 @@ function Movies() {
             {error && <p className="error-message">Error: {error}</p>}
 
             <div className="movies-list">
-                {sortedMovies.map(movie => (
+                {movies.map(movie => (
                     <article className="movie-list-card" key={movie.tconst}>
 
                         <Link
@@ -92,6 +123,28 @@ function Movies() {
                     </article>
                 ))}
             </div>
+
+            <nav className="movies-pagination" aria-label="Movie pages">
+                <button
+                    className="movies-page-button"
+                    type="button"
+                    disabled={page === 1 || loading}
+                    onClick={() => goToPage(page - 1)}
+                >
+                    Previous
+                </button>
+
+                <span>Page {page}</span>
+
+                <button
+                    className="movies-page-button"
+                    type="button"
+                    disabled={!hasNext || loading}
+                    onClick={() => goToPage(page + 1)}
+                >
+                    Next
+                </button>
+            </nav>
 
         </main>
     );

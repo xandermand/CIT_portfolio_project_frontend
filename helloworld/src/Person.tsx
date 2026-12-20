@@ -3,11 +3,12 @@ import { apiRequest } from './services/api';
 import { useParams } from 'react-router';
 import { Link } from 'react-router-dom';
 import './Person.css';
+import { recordVisit } from './services/history';
 
 interface KnownForTitle {
     tconst: string;
     title?: string;
-    primarytitle?: string; // the backend sends this name for known-for titles
+    primarytitle?: string; 
     year?: number | null;
     poster?: string | null;
 }
@@ -23,7 +24,14 @@ interface Person {
     knownFor?: KnownForTitle[];
 }
 
-// ["actor", "casting_director"] -> "Actor, Casting director"
+interface TMDBPerson {
+    profile_path: string | null;
+}
+
+interface TMDBFindResponse {
+    person_results: TMDBPerson[];
+}
+
 function formatProfessions(professions?: string[] | null): string {
     if (!professions || professions.length === 0) return '—';
 
@@ -39,6 +47,7 @@ function PersonDetail() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
     const [isFavorite, setIsFavorite] = useState(false);
+    const [personImage, setPersonImage] = useState<string | null>(null);
 
     useEffect(() => {
         if (!id) return;
@@ -47,7 +56,14 @@ function PersonDetail() {
         setError('');
 
         apiRequest<Person>(`/people/${id}`)
-            .then(data => setPerson(data))
+            .then(data => {
+            setPerson(data);
+            recordVisit({
+                id: data.nconst,
+                type: 'person',
+                title: data.name
+            });
+        })
             .catch(error => setError(error.message))
             .finally(() => setLoading(false));
 
@@ -56,6 +72,38 @@ function PersonDetail() {
             .catch(error => setError(error.message));
 
     }, [id]);
+
+    useEffect(() => {
+    if (!person) return;
+
+    async function loadPersonImage() {
+        try {
+            const apiKey = import.meta.env.VITE_TMDB_API_KEY;
+
+            const response = await fetch(
+                `https://api.themoviedb.org/3/find/${person!.nconst}?external_source=imdb_id&api_key=${apiKey}`
+            );
+
+            if (!response.ok) return;
+
+            const data: TMDBFindResponse = await response.json();
+
+            if (data.person_results.length > 0) {
+                const profilePath = data.person_results[0].profile_path;
+
+                if (profilePath) {
+                    setPersonImage(
+                        `https://image.tmdb.org/t/p/w500${profilePath}`
+                    );
+                }
+            }
+        } catch (error) {
+            console.error('Could not load person image:', error);
+        }
+    }
+
+    loadPersonImage();
+}, [person]);
 
     if (loading) {
         return <main className="person-detail"><p>Loading...</p></main>;
@@ -75,8 +123,15 @@ function PersonDetail() {
 
             <div className="person-detail-sidebar">
                 <div className="person-detail-picture">
-                    Picture
-                </div>
+    {personImage ? (
+        <img
+            src={personImage}
+            alt={`${person.name} profile`}
+        />
+    ) : (
+        'No picture'
+    )}
+</div>
 
                 <section className="person-detail-info">
                     <h2>Information</h2>

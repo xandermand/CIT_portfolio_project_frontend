@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from './services/api';
 
+
 interface User{
     user_id: string;
     username: string;
@@ -24,6 +25,7 @@ function Users(){
                     <Link to={`/users/${user.user_id}`}>
                         <h3>{user.username}</h3>
                     </Link>
+                    <h1>{user?.username}</h1>
                 </div>
             ))}
         </div>

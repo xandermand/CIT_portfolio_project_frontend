@@ -11,6 +11,11 @@ import Layout from './Layout.tsx';
 import Movies from './Movies.tsx';
 import MoviePage from './MoviePage.tsx';
 import Settings from './Settings.tsx';
+import Search from './Search.tsx';
+import Account from './Account.tsx';
+import Lists from './Lists';
+
+
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
@@ -19,11 +24,14 @@ root.render(
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<App />}/>
+          <Route path="account" element={<Account />} />
           <Route path="movies" element={<Movies />} />
           <Route path="movie/:id" element={<MoviePage />} />
+          <Route path="search" element={<Search />} />
           <Route path="about" element={<p>By us</p>}/>
           <Route path="people" element={<People />}/>
           <Route path="people/:id" element={<PersonDetail />}/>
+          <Route path="lists" element={<Lists />} />
           <Route path="users" element={<Users />}/>
           <Route path="users/:id" element={<UserDetail />}/>
           <Route path="settings" element={<Settings />} />

@@ -36,37 +36,19 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 16px;
     max-width: 500px;
 }
 
 .settings-section h2 {
-    margin-bottom: 15px;
-}
-
-.settings-section input,
-.settings-section select,
-.settings-section textarea {
-    width: 100%;
-    padding: 8px;
-    margin-bottom: 12px;
-    border: 3px solid var(--border);
-    background: var(--surface);
-    color: inherit;
-}
-
-.settings-section select {
-    cursor: pointer;
-}
-
-.settings-section textarea {
-    resize: vertical;
+    margin-bottom: 8px;
 }
 
 .setting-option {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 20px;
     width: 100%;
     padding: 15px;
     border: 2px solid var(--border);
@@ -74,58 +56,13 @@
 
 .setting-option p {
     margin-top: 5px;
+    margin-bottom: 0;
     color: var(--muted);
 }
 
-.switch {
-    position: relative;
-    display: inline-block;
-    width: 50px;
-    height: 26px;
+.setting-option .form-check {
     flex-shrink: 0;
-}
-
-.switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
     margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.switch-slider {
-    position: absolute;
-    cursor: pointer;
-    inset: 0;
-    background: #777;
-    border-radius: 20px;
-    transition: 0.2s;
-}
-
-.switch-slider::before {
-    content: "";
-    position: absolute;
-    height: 20px;
-    width: 20px;
-    left: 3px;
-    bottom: 3px;
-    background: white;
-    border-radius: 50%;
-    transition: 0.2s;
-}
-
-.switch input:checked + .switch-slider {
-    background: #333;
-}
-
-.switch input:checked + .switch-slider::before {
-    transform: translateX(24px);
-}
-
-.switch input:focus-visible + .switch-slider {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
 }
 
 @media (max-width: 600px) {

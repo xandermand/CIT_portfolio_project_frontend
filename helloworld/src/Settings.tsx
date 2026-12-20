@@ -1,6 +1,6 @@
-
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import Form from 'react-bootstrap/Form';
 import './Settings.css';
 
 interface SettingsContext {
@@ -9,13 +9,14 @@ interface SettingsContext {
 }
 
 interface ToggleProps {
+    id: string;
     title: string;
     description: string;
     checked: boolean;
     onChange: (value: boolean) => void;
 }
 
-function SettingToggle({ title, description, checked, onChange }: ToggleProps) {
+function SettingToggle({ id, title, description, checked, onChange }: ToggleProps) {
     return (
         <div className="setting-option">
             <div>
@@ -23,14 +24,13 @@ function SettingToggle({ title, description, checked, onChange }: ToggleProps) {
                 <p>{description}</p>
             </div>
 
-            <label className="switch">
-                <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={event => onChange(event.target.checked)}
-                />
-                <span className="switch-slider"></span>
-            </label>
+            <Form.Check
+                type="switch"
+                id={id}
+                checked={checked}
+                onChange={event => onChange(event.target.checked)}
+                aria-label={title}
+            />
         </div>
     );
 }
@@ -48,11 +48,11 @@ function Settings() {
 
     return (
         <main className="settings-page">
-
             <nav className="settings-tabs">
                 {tabs.map(tab => (
                     <button
                         key={tab}
+                        type="button"
                         className={activeTab === tab ? 'settings-tab active' : 'settings-tab'}
                         onClick={() => setActiveTab(tab)}
                     >
@@ -62,23 +62,32 @@ function Settings() {
             </nav>
 
             <div className="settings-content">
-
                 {activeTab === 'Profile' && (
                     <section className="settings-section">
-                        <label>Username</label>
-                        <input type="text" />
+                        <Form.Group className="w-100" controlId="settings-username">
+                            <Form.Label>Username</Form.Label>
+                            <Form.Control type="text" />
+                        </Form.Group>
 
-                        <label>Email</label>
-                        <input type="email" />
+                        <Form.Group className="w-100" controlId="settings-email">
+                            <Form.Label>Email</Form.Label>
+                            <Form.Control type="email" />
+                        </Form.Group>
 
-                        <label>Country</label>
-                        <input type="text" />
+                        <Form.Group className="w-100" controlId="settings-country">
+                            <Form.Label>Country</Form.Label>
+                            <Form.Control type="text" />
+                        </Form.Group>
 
-                        <label>Bio</label>
-                        <textarea rows={5} />
+                        <Form.Group className="w-100" controlId="settings-bio">
+                            <Form.Label>Bio</Form.Label>
+                            <Form.Control as="textarea" rows={5} />
+                        </Form.Group>
 
-                        <label>Phone Number</label>
-                        <input type="tel" />
+                        <Form.Group className="w-100" controlId="settings-phone">
+                            <Form.Label>Phone Number</Form.Label>
+                            <Form.Control type="tel" />
+                        </Form.Group>
                     </section>
                 )}
 
@@ -86,21 +95,13 @@ function Settings() {
                     <section className="settings-section">
                         <h2>Visibility</h2>
 
-                        <div className="setting-option">
-                            <div>
-                                <strong>Dark Mode</strong>
-                                <p>Use a darker appearance for the website.</p>
-                            </div>
-
-                            <label className="switch">
-                                <input
-                                    type="checkbox"
-                                    checked={darkMode}
-                                    onChange={event => setDarkMode(event.target.checked)}
-                                />
-                                <span className="switch-slider"></span>
-                            </label>
-                        </div>
+                        <SettingToggle
+                            id="dark-mode"
+                            title="Dark Mode"
+                            description="Use a darker appearance for the website."
+                            checked={darkMode}
+                            onChange={setDarkMode}
+                        />
                     </section>
                 )}
 
@@ -108,26 +109,28 @@ function Settings() {
                     <section className="settings-section">
                         <h2>Privacy</h2>
 
-                        <label htmlFor="profile-visibility">Profile visibility</label>
-                        <select
-                            id="profile-visibility"
-                            value={profileVisibility}
-                            onChange={event => setProfileVisibility(event.target.value)}
-                        >
-                            <option>Public</option>
-                            <option>Private</option>
-                        </select>
+                        <Form.Group className="w-100" controlId="profile-visibility">
+                            <Form.Label>Profile visibility</Form.Label>
+                            <Form.Select
+                                value={profileVisibility}
+                                onChange={event => setProfileVisibility(event.target.value)}
+                            >
+                                <option>Public</option>
+                                <option>Private</option>
+                            </Form.Select>
+                        </Form.Group>
 
-                        <label htmlFor="list-visibility">Who can see your lists?</label>
-                        <select
-                            id="list-visibility"
-                            value={listVisibility}
-                            onChange={event => setListVisibility(event.target.value)}
-                        >
-                            <option>Everyone</option>
-                            <option>Friends</option>
-                            <option>Only me</option>
-                        </select>
+                        <Form.Group className="w-100" controlId="list-visibility">
+                            <Form.Label>Who can see your lists?</Form.Label>
+                            <Form.Select
+                                value={listVisibility}
+                                onChange={event => setListVisibility(event.target.value)}
+                            >
+                                <option>Everyone</option>
+                                <option>Friends</option>
+                                <option>Only me</option>
+                            </Form.Select>
+                        </Form.Group>
                     </section>
                 )}
 
@@ -136,6 +139,7 @@ function Settings() {
                         <h2>Notifications</h2>
 
                         <SettingToggle
+                            id="email-notifications"
                             title="Email notifications"
                             description="Receive updates by email."
                             checked={emailNotifications}
@@ -143,6 +147,7 @@ function Settings() {
                         />
 
                         <SettingToggle
+                            id="website-notifications"
                             title="Website notifications"
                             description="Show notifications while you are on the website."
                             checked={websiteNotifications}
@@ -150,7 +155,6 @@ function Settings() {
                         />
                     </section>
                 )}
-
             </div>
         </main>
     );

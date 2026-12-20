@@ -1,4 +1,7 @@
-import { Link, Outlet, useNavigate, useSearchParams,useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate, useSearchParams,useLocation } from 'react-router-dom';
+import Form from 'react-bootstrap/Form';
+import Nav from 'react-bootstrap/Nav';
+import Navbar from 'react-bootstrap/Navbar';
 import './Homepage.css';
 import { useEffect, useState, type FormEvent } from 'react';
 import { getCurrentUser } from './services/auth';
@@ -9,6 +12,7 @@ function Layout() {
     const [searchParams] = useSearchParams();
     const [searchText, setSearchText] = useState(searchParams.get('q') ?? '');
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
     const location = useLocation();
 
     useEffect(() => {
@@ -29,39 +33,61 @@ function Layout() {
     function handleSearch(event: FormEvent) {
         event.preventDefault();
         const q = searchText.trim();
-        if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+        if (q) {
+            navigate(`/search?q=${encodeURIComponent(q)}`);
+            setMenuOpen(false);
+        }
     }
 
     return (
         <div className="page">
-            <header className="site-header">
-                <Link className="logo" to="/" aria-label="MovieList home">
+            <Navbar
+                expand="lg"
+                className="site-navbar mb-4"
+                expanded={menuOpen}
+                onToggle={setMenuOpen}
+            >
+                <Navbar.Brand as={Link} to="/" aria-label="MovieList home">
                     MovieList
-                </Link>
+                </Navbar.Brand>
 
-                <form className="search-form" onSubmit={handleSearch}>
-                    <input
-                        className="search-bar"
-                        type="search"
-                        name="q"
-                        value={searchText}
-                        onChange={event => setSearchText(event.target.value)}
-                        placeholder="Search movies and people..."
-                        aria-label="Search movies and people"
-                    />
-                </form>
+                <Navbar.Toggle aria-controls="main-navbar" />
 
-                <nav className="header-nav" aria-label="Main navigation">
-                    <Link className="nav-all" to="/movies">All</Link>
-                    <Link to="/people">People</Link>
-                    <Link to="/settings" aria-label="Settings">⚙</Link>
-                    <Link to="/lists" aria-label="Lists">☰</Link>
-                </nav>
+                <Navbar.Collapse id="main-navbar">
+                    <Form
+                        className="flex-grow-1 my-2 my-lg-0 mx-lg-3"
+                        role="search"
+                        onSubmit={handleSearch}
+                    >
+                        <Form.Control
+                            type="search"
+                            name="q"
+                            value={searchText}
+                            onChange={event => setSearchText(event.target.value)}
+                            placeholder="Search movies and people..."
+                            aria-label="Search movies and people"
+                        />
+                    </Form>
 
-                <Link className="account-link" to="/account">
-                {isLoggedIn ? 'Manage account' : 'Create account / Sign in'}
-                </Link>
-            </header>
+                    <Nav aria-label="Main navigation">
+                        <Nav.Link as={NavLink} to="/movies" onClick={() => setMenuOpen(false)}>
+                            All
+                        </Nav.Link>
+                        <Nav.Link as={NavLink} to="/people" onClick={() => setMenuOpen(false)}>
+                            People
+                        </Nav.Link>
+                        <Nav.Link as={NavLink} to="/lists" onClick={() => setMenuOpen(false)}>
+                            Lists
+                        </Nav.Link>
+                        <Nav.Link as={NavLink} to="/settings" onClick={() => setMenuOpen(false)}>
+                            Settings
+                        </Nav.Link>
+                        <Nav.Link as={NavLink} to="/account" onClick={() => setMenuOpen(false)}>
+                            {isLoggedIn ? 'Manage account' : 'Create account / Sign in'}
+                        </Nav.Link>
+                    </Nav>
+                </Navbar.Collapse>
+            </Navbar>
 
             <Outlet context={{ darkMode, setDarkMode }} />
         </div>
